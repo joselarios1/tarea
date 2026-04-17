@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title> API Aeropuertos Colombia</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f9;
+            margin: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+            text-align: center;
+        }
+
+        select {
+            padding: 10px;
+            margin: 15px;
+            font-size: 16px;
+        }
+
+        footer {
+            margin-top: 30px;
+            padding: 10px;
+            background: black;
+            color: white;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✈️ API Aeropuertos Colombia</h1>
+
+    <label>Selecciona tipo de gráfica:</label>
+    <br>
+    <select id="tipoGrafica" onchange="dibujarGrafica()">
+        <option value="bar">Barras</option>
+        <option value="line">Línea</option>
+        <option value="scatter">Puntos</option>
+        <option value="pie">Pastel</option>
+        <option value="barh">Horizontal</option>
+    </select>
+
+    <div id="loader">Cargando datos...</div>
+    <div id="grafico"></div>
+
+    <footer>
+        Realizado por: ING JOSE LARIOS 
+       DEJE ❤️
+    </footer>
+
+</div>
+
+<script>
+
+let nombres = [];
+let valores = [];
+
+fetch('https://api-colombia.com/api/v1/Airport')
+.then(res => res.json())
+.then(json => {
+
+    const topDatos = json.slice(0, 10);
+
+    nombres = topDatos.map(a => a.name);
+    valores = topDatos.map(a => a.latitude);
+
+    document.getElementById('loader').style.display = 'none';
+
+    dibujarGrafica(); // 👈 dibuja por defecto
+
+});
+
+function dibujarGrafica() {
+
+    const tipo = document.getElementById("tipoGrafica").value;
+    let trace;
+
+    if (tipo === "bar") {
+        trace = {
+            x: nombres,
+            y: valores,
+            type: 'bar'
+        };
+    }
+
+    if (tipo === "line") {
+        trace = {
+            x: nombres,
+            y: valores,
+            type: 'scatter',
+            mode: 'lines+markers'
+        };
+    }
+
+    if (tipo === "scatter") {
+        trace = {
+            x: nombres,
+            y: valores,
+            type: 'scatter',
+            mode: 'markers'
+        };
+    }
+
+    if (tipo === "pie") {
+        trace = {
+            values: valores,
+            labels: nombres,
+            type: 'pie'
+        };
+    }
+
+    if (tipo === "barh") {
+        trace = {
+            x: valores,
+            y: nombres,
+            type: 'bar',
+            orientation: 'h'
+        };
+    }
+
+    const layout = {
+        title: 'Visualización de Aeropuertos en Colombia'
+    };
+
+    Plotly.newPlot('grafico', [trace], layout);
+}
+
+</script>
+
+</body>
+</html>
